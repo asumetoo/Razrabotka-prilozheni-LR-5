@@ -1,0 +1,101 @@
+{
+  "info": {
+    "name": "ЛР5 — запись для демонстрации",
+    "description": "Щетинина Анна Ярославовна, ИБМ3-54Б. Выполните 01, затем покажите новую запись на сайте. Запрос 02 удаляет только созданную запись.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "demoAirlineId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Добавить авиакомпанию Россия",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Россия\",\n  \"description\": \"Учебная авиакомпания, добавленная через Postman\",\n  \"image\": \"images/plane.svg\",\n  \"flights\": [\n    {\n      \"number\": \"FV 6001\",\n      \"departure\": \"Санкт-Петербург\",\n      \"destination\": \"Москва\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/airlines",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "airlines"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Создание: 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"demoAirlineId\", String(pm.response.json().id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Удалить учебную запись после показа",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/airlines/{{demoAirlineId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "airlines",
+            "{{demoAirlineId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get(\"demoAirlineId\")) throw new Error(\"Сначала выполните запрос 01\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Удаление: 204\", () => pm.response.to.have.status(204));",
+              "if (pm.response.code === 204) pm.collectionVariables.set(\"demoAirlineId\", \"\");"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

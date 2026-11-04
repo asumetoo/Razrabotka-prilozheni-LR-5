@@ -1,0 +1,10 @@
+{
+  "name": "lab5-avia-xhr",
+  "version": "1.0.0",
+  "description": "ЛР5. Авиакомпании и авиарейсы. XMLHttpRequest",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "bootstrap": "5.3.3"
+  }
+}
